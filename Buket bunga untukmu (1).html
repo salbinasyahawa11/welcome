@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Buket bunga untukmu</title>
+<meta name="claude:search" content="Buket bunga digital 3D dari butiran piksel berisi lili pink dan mawar, seperti tren bunga online di TikTok. Buket tersusun sendiri di latar hitam, berputar, dan bisa digeser dengan jari.">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(circle at 50% 42%,#4a1a38 0,#1a0717 38%,#000 72%);color:#ffe3ec;font-family:Caveat,cursive;text-align:center}
+main{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+h1{font-size:2.2rem;margin:0}
+canvas{width:min(100%,640px,76vh);aspect-ratio:400/520;touch-action:none;cursor:grab;filter:drop-shadow(0 0 18px rgba(255,120,170,.35))}
+p{font-size:1.4rem;margin:4px 16px;max-width:30ch}
+button{font:600 1.2rem Caveat,cursive;background:none;color:#ffb3c8;border:1px solid #ffb3c8;border-radius:99px;padding:6px 20px;margin:6px}
+</style>
+</head>
+<body>
+<main>
+<canvas id="c" width="520" height="676" role="img" aria-label="Buket lili dan mawar berputar"></canvas>
+</main>
+<script>
+const P = [], R = Math.random, TAU = Math.PI * 2;
+const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * Math.min(1, Math.max(0, t)));
+const add = (p, c) => {
+  const k = .85 + R() * .3;
+  P.push({x:p[0], y:p[1], z:p[2], c:c.map(v => Math.min(255, v * k)),
+    sx:(R()-.5)*7, sy:(R()-.5)*7, sz:(R()-.5)*7, d:R()*.6 + (p[1]+1.7)*.45});
+};
+const norm = a => { const l = Math.hypot(...a); return a.map(v => v / l); };
+const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+function frame(C, n) {
+  const u = norm(cross(n, [.3, .1, 1])), v = cross(n, u);
+  return (a, r, h) => [0,1,2].map(i => C[i] + (u[i]*Math.cos(a) + v[i]*Math.sin(a))*r + n[i]*h);
+}
+function lili(C, n) {
+  const f = frame(C, n), spin = R()*TAU;
+  for (let k = 0; k < 6; k++) {
+    const a = spin + k*TAU/6, w = k % 2 ? .15 : .2;
+    for (let i = 0; i < 1000; i++) {
+      const t = R(), s = R()*2-1, lebar = w*Math.sin(Math.PI*Math.pow(t,.8));
+      const r = .04 + t*.57, sisi = s*lebar*1.2;
+      const h = .2*Math.sin(t*2.4) - .08*t*t + .05*Math.abs(s);
+      let c = mix([200,30,95], [255,160,195], t*.8);
+      c = mix(c, [255,245,248], (Math.abs(s)-.55)*2.5);
+      if (Math.abs(s) < .08 && t < .7) c = [245,215,150];
+      else if (t < .55 && R() < .06) c = [120,15,55];
+      add(f(a + Math.atan2(sisi, r), Math.hypot(r, sisi), h), c);
+    }
+  }
+  for (let k = 0; k < 6; k++) {
+    const a = spin + k + .5;
+    for (let i = 0; i < 25; i++) add(f(a, i*.008, .08 + i*.011), [225,235,170]);
+    for (let i = 0; i < 25; i++) add(f(a + (R()-.5)*.25, .2 + (R()-.5)*.04, .36 + R()*.04), [190,80,20]);
+  }
+}
+function mawar(C, n, warna) {
+  const f = frame(C, n);
+  for (let k = 0; k < 16; k++) {
+    const a = k*2.4, q = k/15, r = .05 + q*.23;
+    for (let i = 0; i < 320; i++) {
+      const t = R(), s = R()*2-1;
+      const c = mix(mix(warna, [120,40,60], .5 - t*.6), [255,235,235], (t-.8)*3);
+      add(f(a + s*(1.3 - q*.5), r*(.55 + .5*t), (1-q)*.14 + t*.14*(1 - .3*s*s) - q*.05), c);
+    }
+  }
+}
+// kubah daun dan bunga
+for (let i = 0; i < 5000; i++) {
+  const a = R()*TAU, h = R(), r = Math.sqrt(1-h*h)*.85;
+  add([Math.cos(a)*r, .6 + h*.8, Math.sin(a)*r], mix([20,55,30], [75,120,60], R()));
+}
+const N = 17;
+for (let i = 0; i < N; i++) {
+  const h = 1 - (i + .4)/N*.8, a = i*2.4, r = Math.sqrt(1-h*h);
+  const n = [Math.cos(a)*r, h, Math.sin(a)*r];
+  const C = [n[0], .6 + n[1], n[2]];
+  if (i % 2 === 0) lili(C, n);
+  else mawar(C, n, i % 4 === 1 ? [235,110,140] : [240,205,170]);
+}
+// bunga kecil putih pengisi
+for (let i = 0; i < 110; i++) {
+  const a = R()*TAU, h = .15 + R()*.85, r = Math.sqrt(1-h*h), j = 1.12 + R()*.18;
+  for (let k = 0; k < 14; k++) add([Math.cos(a)*r*j + (R()-.5)*.06, .6 + h*j + (R()-.5)*.06, Math.sin(a)*r*j + (R()-.5)*.06], [255,238,244]);
+}
+// bungkus kertas
+for (let i = 0; i < 40000; i++) {
+  const a = R()*TAU, t = Math.sqrt(R());
+  const tepi = .55 + .3*Math.pow(Math.abs(Math.sin(a*4)), .6);
+  const r = .14 + t*1.08 + .03*Math.sin(a*14)*t, y = -1 + t*(tepi + .95);
+  let c = mix([175,90,115], [235,160,180], t*.6 + .2*Math.sin(a*14));
+  if (t > .975) c = [255,215,225];
+  add([Math.cos(a)*r, y, Math.sin(a)*r], c);
+}
+for (let i = 0; i < 7000; i++) {
+  const a = R()*TAU, t = R(), r = .14 + t*.36 + .03*Math.sin(a*10);
+  add([Math.cos(a)*r, -1.05 - t*.6, Math.sin(a)*r], mix([215,125,150], [170,85,110], .5 + .5*Math.sin(a*10)));
+}
+// pita
+for (let i = 0; i < 3000; i++) {
+  const a = R()*TAU;
+  add([Math.cos(a)*.18, -1.08 + R()*.13, Math.sin(a)*.18], [245,240,238]);
+}
+for (const s of [-1, 1]) for (let i = 0; i < 900; i++) {
+  const t = R()*TAU, e = R()*.07;
+  add([s*(.2 + .2*Math.cos(t)) + e*s, -1.02 + (.11 - e)*Math.sin(t), .2 + e], [250,246,244]);
+  const q = R();
+  add([s*(.04 + q*.28) + e, -1.08 - q*.42, .2 + q*.25], [232,226,226]);
+}
+
+const cv = document.getElementById("c"), g = cv.getContext("2d");
+const W = 520, H = 676, img = g.createImageData(W, H), buf = img.data, Z = new Float32Array(W*H);
+let rot = 0, miring = .38, seret = null, mulai = performance.now(), dulu = mulai;
+const diam = matchMedia("(prefers-reduced-motion: reduce)").matches;
+cv.ondblclick = () => mulai = performance.now();
+cv.onpointerdown = e => { seret = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); };
+cv.onpointermove = e => {
+  if (!seret) return;
+  rot += (e.clientX - seret[0])*.012;
+  miring = Math.max(-.2, Math.min(1, miring + (e.clientY - seret[1])*.006));
+  seret = [e.clientX, e.clientY];
+};
+cv.onpointerup = cv.onpointercancel = () => seret = null;
+function gambar(now) {
+  const t = diam ? 9 : (now - mulai)/1000;
+  if (!seret && !diam) rot += (now - dulu)*.0004;
+  dulu = now;
+  buf.fill(0); Z.fill(-99);
+  const cr = Math.cos(rot), sr = Math.sin(rot), cm = Math.cos(miring), sm = Math.sin(miring);
+  for (const p of P) {
+    let k = Math.min(1, Math.max(0, (t - p.d)/1.4));
+    k = 1 - (1-k)**3;
+    if (!k) continue;
+    const x0 = p.sx + (p.x - p.sx)*k, y0 = p.sy + (p.y - p.sy)*k - .2, z0 = p.sz + (p.z - p.sz)*k;
+    const x = x0*cr + z0*sr, z1 = z0*cr - x0*sr;
+    const y = y0*cm - z1*sm, z = z1*cm + y0*sm;
+    const s = 166*7/(7 - z), px = (W/2 + x*s)|0, py = (H/2 - y*s)|0;
+    if (px < 0 || py < 0 || px > W-3 || py > H-3) continue;
+    const l = .86 + z*.17 + Math.max(0, y - x)*.09;
+    for (let j = 0; j < 9; j++) {
+      const q = (py + (j/3|0))*W + px + j%3;
+      if (z <= Z[q]) continue;
+      Z[q] = z;
+      const m = j === 8 ? l*.6 : j === 0 ? l*1.2 : l, o = q*4;
+      buf[o] = p.c[0]*m; buf[o+1] = p.c[1]*m; buf[o+2] = p.c[2]*m; buf[o+3] = 255;
+    }
+  }
+  g.putImageData(img, 0, 0);
+  // kilau dan kelopak jatuh
+  if (!diam) {
+    const d = now/1000;
+    for (let i = 0; i < 36; i++) {
+      const x = (i*137.5) % W, y = (i*89.3) % H, a = Math.max(0, Math.sin(d*1.6 + i*2.1))**6;
+      g.fillStyle = `rgba(255,235,245,${a})`;
+      g.fillRect(x - 5, y, 11, 1); g.fillRect(x, y - 5, 1, 11);
+    }
+    g.fillStyle = "rgba(255,160,190,.8)";
+    for (let i = 0; i < 16; i++) {
+      const y = (d*(28 + i % 5*9) + i*97) % (H + 40) - 20, x = (i*173) % W + Math.sin(d + i)*22;
+      g.beginPath(); g.ellipse(x, y, 7, 4, d*1.5 + i, 0, TAU); g.fill();
+    }
+  }
+  requestAnimationFrame(gambar);
+}
+requestAnimationFrame(gambar);
+</script>
+</body>
+</html>
